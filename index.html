@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI Code Store | Ultimate Professional System v3.0</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+
+    <style>
+        /* ========================================
+           1. MASTER VARIABLES & THEME
+           ======================================== 
+        */
+        :root {
+            --p-color: #8b5cf6;
+            --p-dark: #7c3aed;
+            --p-glow: rgba(139, 92, 246, 0.4);
+            --bg-deep: #050505;
+            --bg-card: #111111;
+            --bg-glass: rgba(17, 17, 17, 0.85);
+            --txt-bright: #ffffff;
+            --txt-muted: #a1a1aa;
+            --brd-thin: #27272a;
+            --clr-success: #10b981;
+            --clr-error: #ef4444;
+            --shd-premium: 0 10px 50px rgba(0,0,0,0.9);
+            --trans-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            --trans-fast: 0.2s ease-in-out;
+        }
+
+        /* ========================================
+           2. RESET & GLOBAL BASE
+           ======================================== 
+        */
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            outline: none; 
+            -webkit-tap-highlight-color: transparent; 
+        }
+
+        html { scroll-behavior: smooth; }
+        
+        body {
+            background-color: var(--bg-deep);
+            color: var(--txt-bright);
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-bottom: 120px; /* Space for Bottom Nav */
+        }
+
+        /* CUSTOM SCROLLBAR FOR MODERN LOOK */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-deep); }
+        ::-webkit-scrollbar-thumb { background: var(--brd-thin); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--p-color); }
+
+        /* ========================================
+           3. ANIMATIONS ENGINE
+           ======================================== 
+        */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        @keyframes pulseGlow { 0% { box-shadow: 0 0 0 0 var(--p-glow); } 70% { box-shadow: 0 0 0 15px rgba(139, 92, 246, 0); } 100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); } }
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+        /* ========================================
+           4. REUSABLE UI COMPONENTS (MODALS)
+           ======================================== 
+        */
+        .modal-overlay {
+            position: fixed; 
+            inset: 0; 
+            background: rgba(0,0,0,0.92);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--brd-thin);
+            border-radius: 35px;
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            position: relative;
+            box-shadow: var(--shd-premium);
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .close-trigger {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            color: var(--txt-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: var(--trans-fast);
+        }
+
+        .close-trigger:hover { color: var(--p-color); }
+
+        /* ========================================
+           5. HEADER & TOP NAV
+           ======================================== 
+        */
+        .header-main {
+            position: sticky;
+            top: 0;
+            height: 85px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(25px);
+            border-bottom: 1px solid var(--brd-thin);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 8%;
+            z-index: 5000;
+        }
+
+        .brand-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, var(--p-color), #d8b4fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            letter-spacing: -1px;
+        }
+
+        .btn-auth-header {
+            background: var(--p-color);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--trans-fast);
+            box-shadow: 0 4px 15px var(--p-glow);
+        }
+
+        .btn-auth-header:hover { background: var(--p-dark); transform: scale(1.05); }
+
+        /* ========================================
+           6. MAIN CONTENT AREA
+           ======================================== 
+        */
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 40px 25px;
+        }
+
+        /* Search Section */
+        .search-wrapper {
+            position: relative;
+            margin-bottom: 40px;
+            width: 100%;
+        }
+
+        .main-input {
+            width: 100%;
+            height: 70px;
+            background: var(--bg-card);
+            border: 1px solid var(--brd-thin);
+            border-radius: 22px;
+            padding: 0 35px 0 65px;
+            color: white;
+            font-size: 1.05rem;
+            transition: var(--trans-fast);
+        }
+
+        .search-wrapper i {
+            position: absolute;
+            left: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--p-color);
+            font-size: 1.3rem;
+        }
+
+        .main-input:focus {
+            border-color: var(--p-color);
+            background: #161616;
+            box-shadow: 0 0 0 4px var(--p-glow);
+        }
+
+        /* ========================================
+           7. CATEGORY CHIPS SYSTEM
+           ======================================== 
+        */
+        .filter-row {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding-bottom: 25px;
+            margin-bottom: 10px;
+            scrollbar-width: none;
+        }
+
+        .filter-row::-webkit-scrollbar { display: none; }
+
+        .chip {
+            padding: 14px 32px;
+            background: var(--bg-card);
+            border: 1px solid var(--brd-thin);
+            border-radius: 50px;
+            color: var(--txt-muted);
+            white-space: nowrap;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--trans-fast);
+        }
+
+        .chip.active {
+            background: var(--p-color);
+            color: white;
+            border-color: var(--p-color);
+            box-shadow: 0 10px 20px var(--p-glow);
+        }
+
+        /* ========================================
+           8. PRODUCT GRID ENGINE (YOUTUBE STYLE)
+           ======================================== 
+        */
+        .grid-system {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        .premium-card {
+            background: var(--bg-card);
+            border: 1px solid var(--brd-thin);
+            border-radius: 28px;
+            padding: 16px;
+            transition: var(--trans-slow);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .premium-card:hover {
+            transform: translateY(-12px);
+            border-color: var(--p-color);
+            box-shadow: var(--shd-premium);
+        }
+
+        .image-container {
+            width: 100%;
+            aspect-ratio: 16 / 9; /* YouTube Thumbnail Size */
+            overflow: hidden;
+            border-radius: 20px;
+            margin-bottom: 18px;
+            background: #000;
+            position: relative;
+        }
+
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .premium-card:hover .image-container img {
+            transform: scale(1.1);
+        }
+
+        .category-tag {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            padding: 6px 14px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--p-color);
+            border: 1px solid var(--p-color);
+            z-index: 10;
+        }
+
+        .card-meta h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 8px;
+            line-height: 1.4;
+            height: 3rem;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .price-label {
+            color: var(--p-color);
+            font-weight: 800;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+        }
+
+        .btn-buy-full {
+            background: var(--p-color);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 16px;
+            border-radius: 18px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: var(--trans-fast);
+        }
+
+        .btn-buy-full:hover {
+            background: var(--p-dark);
+            box-shadow: 0 5px 20px var(--p-glow);
+        }
+
+        /* ========================================
+           9. BOTTOM NAVIGATION SYSTEM
+           ======================================== 
+        */
+        .nav-dock {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: rgba(10, 10, 10, 0.98);
+            backdrop-filter: blur(30px);
+            border-top: 1px solid var(--brd-thin);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 10px;
+            z-index: 8000;
+        }
+
+        .nav-item {
+            text-decoration: none;
+            color: var(--txt-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            flex: 1;
+            cursor: pointer;
+            transition: var(--trans-fast);
+        }
+
+        .nav-item i {
+            font-size: 1.6rem;
+            transition: var(--trans-fast);
+        }
+
+        .nav-item.active { color: var(--p-color); }
+        .nav-item.active i { transform: translateY(-5px); }
+
+        /* ========================================
+           10. PAYMENT & STATUS MODALS
+           ======================================== 
+        */
+        .payment-qr-wrap {
+            background: white;
+            padding: 15px;
+            border-radius: 25px;
+            width: 200px;
+            margin: 0 auto 20px;
+        }
+
+        .payment-qr-wrap img { width: 100%; }
+
+        .input-group { margin-bottom: 15px; text-align: left; }
+        .input-group label { display: block; margin-bottom: 8px; font-size: 0.85rem; color: var(--txt-muted); }
+
+        /* ========================================
+           11. ORDERS LIST STYLING
+           ======================================== 
+        */
+        .order-card-new {
+            background: var(--bg-card);
+            border: 1px solid var(--brd-thin);
+            border-radius: 24px;
+            padding: 22px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .status-pill {
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .status-Pending { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+        .status-Approved { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+
+        /* Responsive Viewports */
+        @media (max-width: 768px) {
+            .grid-system { grid-template-columns: 1fr; }
+            .header-main { padding: 0 5%; }
+            .glass-card { padding: 30px 20px; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="modal-success" class="modal-overlay">
+        <div class="glass-card text-center" style="text-align: center;">
+            <div style="font-size: 5.5rem; color: var(--clr-success); margin-bottom: 25px;">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h2 style="font-size: 2rem; margin-bottom: 10px;">Great Success!</h2>
+            <p style="color: var(--txt-muted); line-height: 1.6; margin-bottom: 30px;">
+                Bhai, your order has been registered! Once our team verifies the payment screenshot, we will send the code directly to your email.
+            </p>
+            <button class="btn-buy-full" onclick="hideModal('modal-success')">Explore More</button>
+        </div>
+    </div>
+
+    <div id="modal-logout" class="modal-overlay">
+        <div class="glass-card" style="text-align: center;">
+            <div style="font-size: 4.5rem; color: var(--p-color); margin-bottom: 20px;">
+                <i class="fa-solid fa-user-gear"></i>
+            </div>
+            <h2 style="margin-bottom: 10px;">Leaving So Soon?</h2>
+            <p style="color: var(--txt-muted); margin-bottom: 30px;">Are you sure you want to log out of your AI store account?</p>
+            <div style="display: flex; gap: 12px;">
+                <button class="btn-buy-full" style="background: #222;" onclick="hideModal('modal-logout')">Wait, No</button>
+                <button class="btn-buy-full" onclick="executeLogoutAction()">Sign Out</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-auth" class="modal-overlay">
+        <div class="glass-card">
+            <span class="close-trigger" onclick="hideModal('modal-auth')">&times;</span>
+            <h2 style="margin-bottom: 10px; text-align: center;">Secure Access</h2>
+            <p style="text-align: center; color: var(--txt-muted); margin-bottom: 30px; font-size: 0.9rem;">Join the elite developers club</p>
+            
+            <div class="input-group">
+                <label>Email Address</label>
+                <input type="email" id="auth-email" class="main-input" style="height: 60px; padding: 0 20px;" placeholder="alex@example.com">
+            </div>
+            
+            <div class="input-group">
+                <label>Secret Password</label>
+                <input type="password" id="auth-pass" class="main-input" style="height: 60px; padding: 0 20px;" placeholder="••••••••">
+            </div>
+            
+            <button class="btn-buy-full" style="margin-top: 20px;" onclick="handleAuthProcess()">Login / Create Account</button>
+        </div>
+    </div>
+
+    <header class="header-main">
+        <a href="javascript:void(0)" onclick="location.reload()" class="brand-name">AI STORE</a>
+        <button id="btn-login-header" class="btn-auth-header" onclick="showModal('modal-auth')">Login</button>
+    </header>
+
+    <main class="container">
+        
+        <section id="tab-home" class="view-tab active">
+            <div class="search-wrapper">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="store-search" class="main-input" placeholder="Search premium codes, scripts or prompts..." onkeyup="syncFilterEngine()">
+            </div>
+
+            <div class="filter-row">
+                <div class="chip active" data-filter="all" onclick="filterByCategory('all', this)">Everything</div>
+                <div class="chip" data-filter="code" onclick="filterByCategory('code', this)">Source Codes</div>
+                <div class="chip" data-filter="prompt" onclick="filterByCategory('prompt', this)">AI Prompts</div>
+            </div>
+
+            <div id="dynamic-grid" class="grid-system">
+                </div>
+        </section>
+
+        <section id="tab-orders" class="view-tab" style="display: none;">
+            <h2 style="font-family: 'Space Grotesk'; font-size: 2rem; margin-bottom: 30px;">Your Orders</h2>
+            <div id="user-orders-display">
+                </div>
+        </section>
+
+    </main>
+
+    <div id="modal-pay" class="modal-overlay">
+        <div class="glass-card" style="max-width: 450px;">
+            <span class="close-trigger" onclick="hideModal('modal-pay')">&times;</span>
+            <h3 id="pay-item-title" style="text-align: center; margin-bottom: 5px;">Product</h3>
+            <p id="pay-item-price" style="text-align: center; color: var(--p-color); font-weight: 800; font-size: 1.5rem; margin-bottom: 20px;">₹0</p>
+            
+            <div class="payment-qr-wrap">
+                <img src="https://i.ibb.co/HTSkKF2s/IMG-20260217-204105.jpg" alt="UPI QR">
+            </div>
+            
+            <form id="pay-submission-form">
+                <div class="input-group">
+                    <label>Email (Where we send the item)</label>
+                    <input type="email" id="p-delivery-email" class="main-input" style="height: 55px; padding: 0 20px;" placeholder="your@email.com" required>
+                </div>
+                <div class="input-group">
+                    <label>Payment Screenshot URL (Imgbb/Host)</label>
+                    <input type="url" id="p-proof-url" class="main-input" style="height: 55px; padding: 0 20px;" placeholder="https://i.ibb.co/..." required>
+                </div>
+                <button type="submit" class="btn-buy-full" id="btn-pay-submit">Confirm Transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <nav class="nav-dock">
+        <div class="nav-item active" id="dock-home" onclick="switchMainTab('tab-home')">
+            <i class="fa-solid fa-house-chimney"></i>
+            <span>Market</span>
+        </div>
+        <div class="nav-item" id="dock-orders" onclick="handleProtectedNav('tab-orders')">
+            <i class="fa-solid fa-briefcase"></i>
+            <span>Orders</span>
+        </div>
+        <a href="https://t.me/+916913542566" class="nav-item">
+            <i class="fa-brands fa-telegram"></i>
+            <span>Support</span>
+        </a>
+        <div class="nav-item" id="dock-logout" style="display: none;" onclick="showModal('modal-logout')">
+            <i class="fa-solid fa-user-astronaut"></i>
+            <span>Profile</span>
+        </div>
+    </nav>
+
+    <script>
+        // --- CONFIGURATION ---
+        const config = {
+            apiKey: "AIzaSyDx4Op4Z93ut30pIfnmSqW8EB4yrb772XA",
+            authDomain: "tiger-8249f.firebaseapp.com",
+            databaseURL: "https://tiger-8249f-default-rtdb.firebaseio.com",
+            projectId: "tiger-8249f",
+            storageBucket: "tiger-8249f.firebasestorage.app",
+            messagingSenderId: "1008257292905",
+            appId: "1:1008257292905:web:909e2557b73c89f4ee60f8"
+        };
+
+        firebase.initializeApp(config);
+        const auth = firebase.auth();
+        const db = firebase.database();
+
+        let userData = null;
+        let masterProducts = [];
+        let currentFilter = 'all';
+        let purchaseContext = null;
+
+        // --- AUTH OBSERVER ---
+        auth.onAuthStateChanged(user => {
+            userData = user;
+            const loginHeader = document.getElementById('btn-login-header');
+            const logoutDock = document.getElementById('dock-logout');
+
+            if (user) {
+                loginHeader.style.display = 'none';
+                logoutDock.style.display = 'flex';
+                hideModal('modal-auth');
+                refreshOrderHistory();
+            } else {
+                loginHeader.style.display = 'block';
+                logoutDock.style.display = 'none';
+            }
+        });
+
+        // --- DATA SYNC ---
+        db.ref('products').on('value', snapshot => {
+            masterProducts = [];
+            snapshot.forEach(child => {
+                let p = child.val();
+                p.id = child.key;
+                masterProducts.push(p);
+            });
+            syncFilterEngine();
+        });
+
+        // --- CORE UI FUNCTIONS ---
+        function showModal(id) { document.getElementById(id).classList.add('active'); }
+        function hideModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        function switchMainTab(tabId) {
+            document.querySelectorAll('.view-tab').forEach(t => t.style.display = 'none');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            document.getElementById(tabId).style.display = 'block';
+            if(tabId === 'tab-home') document.getElementById('dock-home').classList.add('active');
+            if(tabId === 'tab-orders') document.getElementById('dock-orders').classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function handleProtectedNav(tabId) {
+            if (!userData) showModal('modal-auth');
+            else switchMainTab(tabId);
+        }
+
+        // --- FILTER & RENDER ENGINE ---
+        function filterByCategory(cat, element) {
+            currentFilter = cat;
+            document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+            element.classList.add('active');
+            syncFilterEngine();
+        }
+
+        function syncFilterEngine() {
+            const query = document.getElementById('store-search').value.toLowerCase();
+            const filtered = masterProducts.filter(p => {
+                const titleMatch = p.title.toLowerCase().includes(query);
+                // CASE INSENSITIVE CATEGORY CHECK (FIXED)
+                const categoryMatch = (currentFilter === 'all' || (p.category && p.category.toLowerCase() === currentFilter.toLowerCase()));
+                return titleMatch && categoryMatch;
+            });
+            renderProductCards(filtered);
+        }
+
+        function renderProductCards(data) {
+            const grid = document.getElementById('dynamic-grid');
+            let html = '';
+
+            data.forEach(p => {
+                html += `
+                <div class="premium-card">
+                    <span class="category-tag">${p.category || 'Asset'}</span>
+                    <div class="image-container">
+                        <img src="${p.imageUrl}" alt="Thumbnail">
+                    </div>
+                    <div class="card-meta">
+                        <h3>${p.title}</h3>
+                        <div class="price-label">₹${p.price}</div>
+                        <button class="btn-buy-full" onclick="initiatePurchaseFlow('${p.title}', '${p.price}')">
+                            <i class="fa-solid fa-cloud-arrow-down"></i> buy Now
+                        </button>
+                    </div>
+                </div>`;
+            });
+
+            grid.innerHTML = html || `<div style="grid-column: 1/-1; text-align: center; padding: 60px;">
+                <p style="color: gray;">Bhai, is category mein koi item nahi mila.</p>
+            </div>`;
+        }
+
+        // --- PURCHASE LOGIC ---
+        function initiatePurchaseFlow(title, price) {
+            if (!userData) { showModal('modal-auth'); return; }
+            purchaseContext = { title, price };
+            document.getElementById('pay-item-title').innerText = title;
+            document.getElementById('pay-item-price').innerText = "₹" + price;
+            showModal('modal-pay');
+        }
+
+        document.getElementById('pay-submission-form').onsubmit = (e) => {
+            e.preventDefault();
+            const submitBtn = document.getElementById('btn-pay-submit');
+            submitBtn.innerText = "Processing...";
+            submitBtn.disabled = true;
+
+            const orderPayload = {
+                productTitle: purchaseContext.title,
+                price: purchaseContext.price,
+                buyerEmail: userData.email,
+                deliveryTarget: document.getElementById('p-delivery-email').value,
+                proofLink: document.getElementById('p-proof-url').value,
+                status: "Pending",
+                timestamp: Date.now()
+            };
+
+            db.ref('orders/' + userData.uid).push(orderPayload).then(() => {
+                hideModal('modal-pay');
+                showModal('modal-success');
+                submitBtn.innerText = "Confirm Transaction";
+                submitBtn.disabled = false;
+                e.target.reset();
+                switchMainTab('tab-orders');
+            }).catch(err => {
+                alert("Error: " + err.message);
+                submitBtn.disabled = false;
+            });
+        };
+
+        // --- AUTH ACTIONS ---
+        function handleAuthProcess() {
+            const email = document.getElementById('auth-email').value;
+            const pass = document.getElementById('auth-pass').value;
+
+            if(!email || !pass) { alert("Bhai credentials toh daalo!"); return; }
+
+            auth.signInWithEmailAndPassword(email, pass).catch(error => {
+                if (error.code === 'auth/user-not-found') {
+                    return auth.createUserWithEmailAndPassword(email, pass);
+                } else {
+                    alert(error.message);
+                }
+            });
+        }
+
+        function executeLogoutAction() {
+            auth.signOut().then(() => {
+                hideModal('modal-logout');
+                location.reload();
+            });
+        }
+
+        // --- ORDER HISTORY SYNC ---
+        function refreshOrderHistory() {
+            if (!userData) return;
+            db.ref('orders/' + userData.uid).on('value', snapshot => {
+                const box = document.getElementById('user-orders-display');
+                let html = '';
+
+                snapshot.forEach(child => {
+                    const o = child.val();
+                    const dateObj = new Date(o.timestamp);
+                    const formattedDate = dateObj.toLocaleDateString();
+
+                    html += `
+                    <div class="order-card-new">
+                        <div>
+                            <h4 style="margin-bottom: 5px;">${o.productTitle}</h4>
+                            <p style="font-size: 0.8rem; color: gray;">
+                                ₹${o.price} • ${formattedDate}
+                            </p>
+                        </div>
+                        <span class="status-pill status-${o.status}">${o.status}</span>
+                    </div>`;
+                });
+
+                box.innerHTML = html || `<p style="text-align: center; padding: 40px; color: gray;">Abhi tak koi order nahi kiya.</p>`;
+            });
+        }
+
+    </script>
+</body>
+</html>
